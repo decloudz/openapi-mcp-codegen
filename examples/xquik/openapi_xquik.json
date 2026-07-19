@@ -1,0 +1,294 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Xquik API Public Subset",
+    "version": "1.0",
+    "description": "Public X automation API subset for MCP code generation. Not affiliated with X Corp.",
+    "contact": {
+      "name": "Xquik",
+      "url": "https://xquik.com",
+      "email": "support@xquik.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://xquik.com"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/api/v1/account": {
+      "get": {
+        "operationId": "getAccount",
+        "summary": "Get account",
+        "description": "Return the authenticated Xquik account profile and plan.",
+        "tags": ["account"],
+        "responses": {
+          "200": {
+            "description": "Account response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/x/tweets/search": {
+      "get": {
+        "operationId": "searchTweets",
+        "summary": "Search tweets",
+        "description": "Search public X posts with the authenticated API key.",
+        "tags": ["tweets"],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TweetSearchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/x/tweets": {
+      "post": {
+        "operationId": "createTweet",
+        "summary": "Create tweet",
+        "description": "Publish a new X post through Xquik.",
+        "tags": ["tweets"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTweetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created tweet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateTweetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/x/dm/{userId}": {
+      "post": {
+        "operationId": "sendDirectMessage",
+        "summary": "Send direct message",
+        "description": "Send a direct message to an X user.",
+        "tags": ["messages"],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendDirectMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Direct message response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendDirectMessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    },
+    "schemas": {
+      "AccountResponse": {
+        "type": "object",
+      "properties": {
+          "plan": {
+            "type": "string"
+          },
+          "monitorsUsed": {
+            "type": "integer"
+          },
+          "monitorsAllowed": {
+            "type": "integer"
+          },
+          "monitorBilling": {
+            "type": "object"
+          }
+        },
+        "required": ["plan", "monitorsUsed", "monitorsAllowed", "monitorBilling"]
+      },
+      "TweetSearchResponse": {
+        "type": "object",
+        "properties": {
+          "tweets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tweet"
+            }
+          }
+        },
+        "required": ["tweets"]
+      },
+      "Tweet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "author": {
+            "type": "object"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "text"]
+      },
+      "CreateTweetRequest": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "reply_to_tweet_id": {
+            "type": "string"
+          },
+          "attachment_url": {
+            "type": "string"
+          },
+          "community_id": {
+            "type": "string"
+          },
+          "is_note_tweet": {
+            "type": "boolean"
+          },
+          "media": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["account"]
+      },
+      "CreateTweetResponse": {
+        "type": "object",
+        "properties": {
+          "tweetId": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "charged": {
+            "type": "boolean"
+          },
+          "chargedCredits": {
+            "type": "string"
+          }
+        },
+        "required": ["tweetId", "success", "charged", "chargedCredits"]
+      },
+      "SendDirectMessageRequest": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "media_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["account", "text"]
+      },
+      "SendDirectMessageResponse": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["messageId", "success"]
+      }
+    }
+  }
+}
