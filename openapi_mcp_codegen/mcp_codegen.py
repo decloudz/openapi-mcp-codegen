@@ -123,7 +123,8 @@ class MCPGenerator:
     with open(config_path, encoding='utf-8') as f:
       self.config = yaml.safe_load(f)
     self.spec = self._load_spec()
-    self.mcp_name = self.spec.get('info', {}).get('title', 'generated_mcp').lower().replace(' ', '_mcp')
+    title = self.spec.get('info', {}).get('title', 'generated')
+    self.mcp_name = f"{title.split()[0].lower()}_mcp"
     self.src_output_dir = os.path.join(self.output_dir, f'mcp_{self.mcp_name}')
     os.makedirs(self.src_output_dir, exist_ok=True)
     self.tools_map = {}

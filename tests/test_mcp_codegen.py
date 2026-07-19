@@ -49,6 +49,7 @@ def test_generator_init(setup_env):
     gen = MCPGenerator(**setup_env)
     assert "info" in gen.spec
     assert gen.config["author"]
+    assert gen.mcp_name == "petstore_mcp"
 
 def test_camel_to_snake():
     from openapi_mcp_codegen.mcp_codegen import camel_to_snake
